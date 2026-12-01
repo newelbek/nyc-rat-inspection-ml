@@ -1,0 +1,769 @@
+{
+ "clean": [
+  {
+   "step": "raw rows",
+   "rows": 3161336,
+   "removed": 0
+  },
+  {
+   "step": "exact duplicates removed",
+   "rows": 3161159,
+   "removed": 177
+  },
+  {
+   "step": "missing date removed",
+   "rows": 3161142,
+   "removed": 17
+  },
+  {
+   "step": "impossible, future or pre-2010 date removed",
+   "rows": 3141300,
+   "removed": 19842
+  },
+  {
+   "step": "unusable BBL removed",
+   "rows": 3037616,
+   "removed": 103684
+  },
+  {
+   "step": "initial inspections, one per property-day",
+   "rows": 2052572,
+   "removed": 985044
+  }
+ ],
+ "n311": 517838,
+ "rows": [
+  1582647,
+  139262,
+  126211
+ ],
+ "rates": [
+  0.16083750830096666,
+  0.1767388088638681,
+  0.15974043466892743
+ ],
+ "tn_fp_fn_tp": [
+  92542,
+  13508,
+  7994,
+  12167
+ ],
+ "ci": [
+  0.5423494817023526,
+  0.5560222161672561,
+  0.12400333578407201,
+  0.1358310411305391
+ ],
+ "best_val": 0.5651868869533988,
+ "borough": {
+  "Bronx": {
+   "rows": 24958.0,
+   "rat_rate": 0.1751,
+   "mean_prediction": 0.1757,
+   "PR_AUC": 0.5792,
+   "P@10%": 0.6553,
+   "recall": 0.6363
+  },
+  "Brooklyn": {
+   "rows": 54950.0,
+   "rat_rate": 0.1479,
+   "mean_prediction": 0.1586,
+   "PR_AUC": 0.4916,
+   "P@10%": 0.5529,
+   "recall": 0.5773
+  },
+  "Manhattan": {
+   "rows": 38477.0,
+   "rat_rate": 0.1606,
+   "mean_prediction": 0.1548,
+   "PR_AUC": 0.5878,
+   "P@10%": 0.6564,
+   "recall": 0.6066
+  },
+  "Queens": {
+   "rows": 6938.0,
+   "rat_rate": 0.206,
+   "mean_prediction": 0.2012,
+   "PR_AUC": 0.596,
+   "P@10%": 0.7258,
+   "recall": 0.6459
+  },
+  "Staten Island": {
+   "rows": 888.0,
+   "rat_rate": 0.0642,
+   "mean_prediction": 0.064,
+   "PR_AUC": 0.4014,
+   "P@10%": 0.3636,
+   "recall": 0.4211
+  }
+ },
+ "tune": [
+  {
+   "model": "Logistic Regression",
+   "setting": "C=0.01",
+   "cv_PR_AUC": 0.6039,
+   "sd": 0.0153,
+   "seconds": 15.5192
+  },
+  {
+   "model": "Logistic Regression",
+   "setting": "C=0.1",
+   "cv_PR_AUC": 0.6037,
+   "sd": 0.0152,
+   "seconds": 22.354
+  },
+  {
+   "model": "Logistic Regression",
+   "setting": "C=1",
+   "cv_PR_AUC": 0.6036,
+   "sd": 0.0153,
+   "seconds": 18.8865
+  },
+  {
+   "model": "Naive Bayes",
+   "setting": "smoothing=1e-09",
+   "cv_PR_AUC": 0.4388,
+   "sd": 0.0027,
+   "seconds": 4.4646
+  },
+  {
+   "model": "Naive Bayes",
+   "setting": "smoothing=0.01",
+   "cv_PR_AUC": 0.4457,
+   "sd": 0.0058,
+   "seconds": 3.1044
+  },
+  {
+   "model": "Naive Bayes",
+   "setting": "smoothing=0.1",
+   "cv_PR_AUC": 0.4624,
+   "sd": 0.0079,
+   "seconds": 3.1051
+  },
+  {
+   "model": "K-NN",
+   "setting": "k=25",
+   "cv_PR_AUC": 0.5624,
+   "sd": 0.0179,
+   "seconds": 2.372
+  },
+  {
+   "model": "K-NN",
+   "setting": "k=75",
+   "cv_PR_AUC": 0.5839,
+   "sd": 0.0177,
+   "seconds": 2.4607
+  },
+  {
+   "model": "K-NN",
+   "setting": "k=151",
+   "cv_PR_AUC": 0.5842,
+   "sd": 0.0173,
+   "seconds": 3.6384
+  },
+  {
+   "model": "Linear SVM",
+   "setting": "alpha=1e-05",
+   "cv_PR_AUC": 0.5668,
+   "sd": 0.0093,
+   "seconds": 28.9068
+  },
+  {
+   "model": "Linear SVM",
+   "setting": "alpha=0.0001",
+   "cv_PR_AUC": 0.5808,
+   "sd": 0.0168,
+   "seconds": 17.9221
+  },
+  {
+   "model": "Linear SVM",
+   "setting": "alpha=0.001",
+   "cv_PR_AUC": 0.5851,
+   "sd": 0.0172,
+   "seconds": 11.7921
+  },
+  {
+   "model": "Decision Tree",
+   "setting": "depth=5",
+   "cv_PR_AUC": 0.5573,
+   "sd": 0.0216,
+   "seconds": 5.6485
+  },
+  {
+   "model": "Decision Tree",
+   "setting": "depth=8",
+   "cv_PR_AUC": 0.5705,
+   "sd": 0.0191,
+   "seconds": 7.1315
+  },
+  {
+   "model": "Decision Tree",
+   "setting": "depth=12",
+   "cv_PR_AUC": 0.5688,
+   "sd": 0.0168,
+   "seconds": 8.8332
+  },
+  {
+   "model": "Random Forest",
+   "setting": "depth=10,leaf=20",
+   "cv_PR_AUC": 0.6233,
+   "sd": 0.0133,
+   "seconds": 22.7162
+  },
+  {
+   "model": "Random Forest",
+   "setting": "depth=16,leaf=20",
+   "cv_PR_AUC": 0.6242,
+   "sd": 0.0129,
+   "seconds": 28.6625
+  },
+  {
+   "model": "Random Forest",
+   "setting": "depth=16,leaf=50",
+   "cv_PR_AUC": 0.6225,
+   "sd": 0.0129,
+   "seconds": 27.4577
+  },
+  {
+   "model": "Neural network",
+   "setting": "layers=(32,)",
+   "cv_PR_AUC": 0.6179,
+   "sd": 0.0134,
+   "seconds": 15.4882
+  },
+  {
+   "model": "Neural network",
+   "setting": "layers=(64, 32)",
+   "cv_PR_AUC": 0.6161,
+   "sd": 0.0129,
+   "seconds": 53.4894
+  },
+  {
+   "model": "Neural network",
+   "setting": "layers=(128, 64)",
+   "cv_PR_AUC": 0.6201,
+   "sd": 0.0107,
+   "seconds": 109.1466
+  }
+ ],
+ "boost": [
+  {
+   "leaves": 31,
+   "min_child": 200,
+   "trees": 686,
+   "PR_AUC_2024": 0.6358,
+   "seconds": 34.6672
+  },
+  {
+   "leaves": 63,
+   "min_child": 200,
+   "trees": 358,
+   "PR_AUC_2024": 0.6361,
+   "seconds": 27.1986
+  },
+  {
+   "leaves": 127,
+   "min_child": 500,
+   "trees": 257,
+   "PR_AUC_2024": 0.6358,
+   "seconds": 27.6594
+  }
+ ],
+ "curve": [
+  {
+   "rows": 50000,
+   "PR_AUC_2024": 0.6134
+  },
+  {
+   "rows": 150000,
+   "PR_AUC_2024": 0.6289
+  },
+  {
+   "rows": 500000,
+   "PR_AUC_2024": 0.634
+  },
+  {
+   "rows": 1434202,
+   "PR_AUC_2024": 0.6357
+  }
+ ],
+ "imb": {
+  "no change": {
+   "PR_AUC": 0.5402545365096785,
+   "ROC_AUC": 0.8172178719277359,
+   "P@10%": 0.6295418641390206,
+   "Brier": 0.11167868971824646,
+   "recall@0.5": 0.3578190387193759,
+   "precision@0.5": 0.6288468404141379,
+   "F1@0.5": 0.456108550416904
+  },
+  "class weights": {
+   "PR_AUC": 0.5359884999190873,
+   "ROC_AUC": 0.8166799227596403,
+   "P@10%": 0.6248025276461295,
+   "Brier": 0.2100011259317398,
+   "recall@0.5": 0.8069312964693455,
+   "precision@0.5": 0.34076247340608057,
+   "F1@0.5": 0.47917294956391665
+  },
+  "random undersampling": {
+   "PR_AUC": 0.5353929882735534,
+   "ROC_AUC": 0.8159000352929795,
+   "P@10%": 0.6264541146057734,
+   "Brier": 0.2084043025970459,
+   "recall@0.5": 0.8018526794783245,
+   "precision@0.5": 0.34205098875197143,
+   "F1@0.5": 0.479541257653805
+  },
+  "random oversampling": {
+   "PR_AUC": 0.5357776457131579,
+   "ROC_AUC": 0.816484827924255,
+   "P@10%": 0.6255924170616114,
+   "Brier": 0.21114803850650787,
+   "recall@0.5": 0.8076626173160525,
+   "precision@0.5": 0.3393536933030608,
+   "F1@0.5": 0.4779065294739879
+  },
+  "SMOTE": {
+   "PR_AUC": 0.5343308852842598,
+   "ROC_AUC": 0.8143452180898921,
+   "P@10%": 0.6248743357748097,
+   "Brier": 0.21230079233646393,
+   "recall@0.5": 0.8051842522244342,
+   "precision@0.5": 0.33782217373516976,
+   "F1@0.5": 0.4759537447314385
+  }
+ },
+ "abl": {
+  "building, place and season only": {
+   "PR_AUC": 0.4075966489750974,
+   "ROC_AUC": 0.7343097726079902,
+   "P@10%": 0.4786729857819905,
+   "Brier": 0.12769270716118783
+  },
+  "311 complaints only": {
+   "PR_AUC": 0.36424186748542997,
+   "ROC_AUC": 0.6913249634942283,
+   "P@10%": 0.46050552922590837,
+   "Brier": 0.1340891035166416
+  },
+  "inspection history only": {
+   "PR_AUC": 0.5368779480945085,
+   "ROC_AUC": 0.8135404700335866,
+   "P@10%": 0.6211403130834411,
+   "Brier": 0.11265831586567332
+  },
+  "everything except 311": {
+   "PR_AUC": 0.5486879721161124,
+   "ROC_AUC": 0.82065017962149,
+   "P@10%": 0.6324859974149074,
+   "Brier": 0.1111926073721513
+  },
+  "everything except building, place and season": {
+   "PR_AUC": 0.5548716584749647,
+   "ROC_AUC": 0.8225110092681182,
+   "P@10%": 0.6398104265402843,
+   "Brier": 0.1100504356405698
+  },
+  "everything": {
+   "PR_AUC": 0.5644583408667372,
+   "ROC_AUC": 0.8278948523407506,
+   "P@10%": 0.6489300588826655,
+   "Brier": 0.10866090183155468
+  },
+  "everything + K-Means cluster": {
+   "PR_AUC": 0.564220543017298,
+   "ROC_AUC": 0.8278328300369514,
+   "P@10%": 0.6471348556656613,
+   "Brier": 0.10865782514474208
+  }
+ },
+ "gain": [
+  {
+   "scored year": 2022,
+   "without 311": 0.6022,
+   "with 311": 0.6199,
+   "gain": 0.0177
+  },
+  {
+   "scored year": 2023,
+   "without 311": 0.6445,
+   "with 311": 0.66,
+   "gain": 0.0155
+  },
+  {
+   "scored year": 2024,
+   "without 311": 0.6225,
+   "with 311": 0.6357,
+   "gain": 0.0132
+  },
+  {
+   "scored year": 2025,
+   "without 311": 0.5485,
+   "with 311": 0.5646,
+   "gain": 0.0161
+  }
+ ],
+ "val": {
+  "Stacking": {
+   "PR_AUC": 0.5652,
+   "ROC_AUC": 0.8284,
+   "P@10%": 0.6494,
+   "Brier": 0.1082,
+   "train_rows": 1582647.0,
+   "seconds": NaN
+  },
+  "LightGBM": {
+   "PR_AUC": 0.5645,
+   "ROC_AUC": 0.8279,
+   "P@10%": 0.6496,
+   "Brier": 0.1087,
+   "train_rows": 1582647.0,
+   "seconds": 24.6616
+  },
+  "Voting (mean)": {
+   "PR_AUC": 0.5625,
+   "ROC_AUC": 0.8275,
+   "P@10%": 0.6466,
+   "Brier": 0.1089,
+   "train_rows": 1582647.0,
+   "seconds": NaN
+  },
+  "XGBoost": {
+   "PR_AUC": 0.5623,
+   "ROC_AUC": 0.8268,
+   "P@10%": 0.6467,
+   "Brier": 0.1089,
+   "train_rows": 800000.0,
+   "seconds": 12.5249
+  },
+  "Random Forest": {
+   "PR_AUC": 0.5551,
+   "ROC_AUC": 0.8237,
+   "P@10%": 0.6387,
+   "Brier": 0.1099,
+   "train_rows": 500000.0,
+   "seconds": 95.1964
+  },
+  "Neural network": {
+   "PR_AUC": 0.5501,
+   "ROC_AUC": 0.8224,
+   "P@10%": 0.6361,
+   "Brier": 0.1104,
+   "train_rows": 300000.0,
+   "seconds": 94.8583
+  },
+  "Logistic Regression": {
+   "PR_AUC": 0.542,
+   "ROC_AUC": 0.8179,
+   "P@10%": 0.6328,
+   "Brier": 0.1116,
+   "train_rows": 400000.0,
+   "seconds": 16.5781
+  },
+  "Linear SVM": {
+   "PR_AUC": 0.5268,
+   "ROC_AUC": 0.815,
+   "P@10%": 0.6145,
+   "Brier": 0.1145,
+   "train_rows": 300000.0,
+   "seconds": 11.0284
+  },
+  "Decision Tree": {
+   "PR_AUC": 0.5191,
+   "ROC_AUC": 0.8053,
+   "P@10%": 0.6199,
+   "Brier": 0.1136,
+   "train_rows": 800000.0,
+   "seconds": 24.1799
+  },
+  "K-NN": {
+   "PR_AUC": 0.5181,
+   "ROC_AUC": 0.8051,
+   "P@10%": 0.6109,
+   "Brier": 0.114,
+   "train_rows": 40000.0,
+   "seconds": 8.0194
+  },
+  "Baseline: own past rate": {
+   "PR_AUC": 0.4369,
+   "ROC_AUC": 0.7559,
+   "P@10%": 0.5355,
+   "Brier": 0.1255,
+   "train_rows": 0.0,
+   "seconds": NaN
+  },
+  "Naive Bayes": {
+   "PR_AUC": 0.4035,
+   "ROC_AUC": 0.7604,
+   "P@10%": 0.5006,
+   "Brier": 0.2452,
+   "train_rows": 400000.0,
+   "seconds": 5.6325
+  }
+ },
+ "thr": {
+  "Stacking": {
+   "threshold": 0.297,
+   "TPR (recall)": 0.616,
+   "TNR": 0.86,
+   "precision": 0.486,
+   "F1": 0.543,
+   "accuracy": 0.817,
+   "ROC_AUC": 0.828
+  },
+  "LightGBM": {
+   "threshold": 0.305,
+   "TPR (recall)": 0.622,
+   "TNR": 0.856,
+   "precision": 0.481,
+   "F1": 0.542,
+   "accuracy": 0.814,
+   "ROC_AUC": 0.828
+  },
+  "XGBoost": {
+   "threshold": 0.303,
+   "TPR (recall)": 0.621,
+   "TNR": 0.856,
+   "precision": 0.48,
+   "F1": 0.542,
+   "accuracy": 0.814,
+   "ROC_AUC": 0.827
+  },
+  "Voting (mean)": {
+   "threshold": 0.306,
+   "TPR (recall)": 0.612,
+   "TNR": 0.86,
+   "precision": 0.484,
+   "F1": 0.541,
+   "accuracy": 0.816,
+   "ROC_AUC": 0.828
+  },
+  "Random Forest": {
+   "threshold": 0.321,
+   "TPR (recall)": 0.586,
+   "TNR": 0.873,
+   "precision": 0.498,
+   "F1": 0.538,
+   "accuracy": 0.822,
+   "ROC_AUC": 0.824
+  },
+  "Neural network": {
+   "threshold": 0.317,
+   "TPR (recall)": 0.591,
+   "TNR": 0.866,
+   "precision": 0.487,
+   "F1": 0.534,
+   "accuracy": 0.817,
+   "ROC_AUC": 0.822
+  },
+  "Logistic Regression": {
+   "threshold": 0.299,
+   "TPR (recall)": 0.606,
+   "TNR": 0.851,
+   "precision": 0.465,
+   "F1": 0.526,
+   "accuracy": 0.807,
+   "ROC_AUC": 0.818
+  },
+  "Linear SVM": {
+   "threshold": 0.318,
+   "TPR (recall)": 0.631,
+   "TNR": 0.829,
+   "precision": 0.443,
+   "F1": 0.521,
+   "accuracy": 0.794,
+   "ROC_AUC": 0.815
+  },
+  "Decision Tree": {
+   "threshold": 0.273,
+   "TPR (recall)": 0.615,
+   "TNR": 0.837,
+   "precision": 0.448,
+   "F1": 0.519,
+   "accuracy": 0.798,
+   "ROC_AUC": 0.805
+  },
+  "K-NN": {
+   "threshold": 0.245,
+   "TPR (recall)": 0.585,
+   "TNR": 0.853,
+   "precision": 0.461,
+   "F1": 0.516,
+   "accuracy": 0.806,
+   "ROC_AUC": 0.805
+  },
+  "Naive Bayes": {
+   "threshold": 0.996,
+   "TPR (recall)": 0.557,
+   "TNR": 0.839,
+   "precision": 0.425,
+   "F1": 0.482,
+   "accuracy": 0.789,
+   "ROC_AUC": 0.76
+  }
+ },
+ "final": {
+  "Baseline": {
+   "PR_AUC": 0.4187,
+   "ROC_AUC": 0.7675,
+   "P@10%": 0.5057,
+   "Brier": 0.1172
+  },
+  "LightGBM": {
+   "PR_AUC": 0.5484,
+   "ROC_AUC": 0.8341,
+   "P@10%": 0.6164,
+   "Brier": 0.1005
+  },
+  "LightGBM calibrated": {
+   "PR_AUC": 0.5419,
+   "ROC_AUC": 0.834,
+   "P@10%": 0.616,
+   "Brier": 0.0996
+  },
+  "Logistic Regression (reference)": {
+   "PR_AUC": 0.5242,
+   "ROC_AUC": 0.8241,
+   "P@10%": 0.5981,
+   "Brier": 0.1033
+  },
+  "Naive Bayes (reference)": {
+   "PR_AUC": 0.4049,
+   "ROC_AUC": 0.7763,
+   "P@10%": 0.5054,
+   "Brier": 0.2182
+  },
+  "K-NN (reference)": {
+   "PR_AUC": 0.507,
+   "ROC_AUC": 0.8148,
+   "P@10%": 0.5881,
+   "Brier": 0.1048
+  },
+  "Linear SVM (reference)": {
+   "PR_AUC": 0.509,
+   "ROC_AUC": 0.8211,
+   "P@10%": 0.5867,
+   "Brier": 0.1058
+  },
+  "Decision Tree (reference)": {
+   "PR_AUC": 0.5078,
+   "ROC_AUC": 0.8141,
+   "P@10%": 0.5924,
+   "Brier": 0.1043
+  },
+  "Random Forest (reference)": {
+   "PR_AUC": 0.5427,
+   "ROC_AUC": 0.8316,
+   "P@10%": 0.6093,
+   "Brier": 0.1012
+  },
+  "Neural network (reference)": {
+   "PR_AUC": 0.5327,
+   "ROC_AUC": 0.8274,
+   "P@10%": 0.603,
+   "Brier": 0.1024
+  }
+ },
+ "thr_final": 0.27160493827160503,
+ "stack": {
+  "Logistic Regression": 0.033,
+  "Random Forest": 0.178,
+  "LightGBM": 0.877
+ },
+ "kmeans_k": 2,
+ "clusters": {
+  "0": {
+   "rows": 521799,
+   "rat_rate": 0.228,
+   "lotarea": 5275.0,
+   "floors": 5.0,
+   "units": 21.0,
+   "age": 97.0
+  },
+  "1": {
+   "rows": 1060848,
+   "rat_rate": 0.128,
+   "lotarea": 2150.0,
+   "floors": 3.0,
+   "units": 2.0,
+   "age": 97.0
+  }
+ },
+ "weekly": [
+  0.6119282966343632,
+  0.16131394766345009,
+  48
+ ],
+ "first": {
+  "0.0": {
+   "rows": 122933.0,
+   "rat_rate": 0.1595,
+   "mean_prediction": 0.163,
+   "PR_AUC": 0.5512,
+   "P@10%": 0.6189,
+   "recall": 0.6073
+  },
+  "1.0": {
+   "rows": 3278.0,
+   "rat_rate": 0.1672,
+   "mean_prediction": 0.1434,
+   "PR_AUC": 0.4382,
+   "P@10%": 0.4618,
+   "recall": 0.469
+  }
+ },
+ "missing": {
+  "alt_since": 71.9,
+  "cp_since": 62.3,
+  "p_since_fail": 60.6,
+  "p_rate365": 37.8,
+  "p_since_insp": 12.2,
+  "p_rateall": 12.2
+ },
+ "yearly": {
+  "2012": 0.0894,
+  "2013": 0.1212,
+  "2014": 0.1144,
+  "2015": 0.1244,
+  "2016": 0.1301,
+  "2017": 0.1246,
+  "2018": 0.1173,
+  "2019": 0.1294,
+  "2020": 0.1933,
+  "2021": 0.2848,
+  "2022": 0.2308,
+  "2023": 0.2334,
+  "2024": 0.2281
+ },
+ "brier": [
+  0.10848565084487374,
+  0.10756855136844137
+ ],
+ "reg": {
+  "Baseline: last month": {
+   "MAE": 0.0741,
+   "R2": -0.0463
+  },
+  "Linear Regression": {
+   "MAE": 0.0605,
+   "R2": 0.293
+  },
+  "Ridge (alpha=1)": {
+   "MAE": 0.0605,
+   "R2": 0.293
+  }
+ },
+ "shap": {
+  "p_rateall": 0.383,
+  "n_n90": 0.251,
+  "p_since_fail": 0.243,
+  "n_f90": 0.205,
+  "n_rate365": 0.178,
+  "b_rate365": 0.129,
+  "cb_since": 0.117,
+  "p_rate365": 0.117,
+  "p_since_insp": 0.101,
+  "p_oall": 0.092
+ }
+}

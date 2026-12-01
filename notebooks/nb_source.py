@@ -115,7 +115,7 @@ con.execute("""create or replace table r as select *, substr(bbl, 1, 6) blk,
 for t in ("c1", "c2", "c3", "c4"): con.execute(f"drop table {t}")
 # One row per property per day; the day is positive if any initial visit that day found rats.
 con.execute("""create or replace table init as select * from r where itype = 'Initial'
-    qualify row_number() over (partition by bbl, d order by rat desc, ts) = 1""")
+    qualify row_number() over (partition by bbl, d order by rat desc, ts, job_id, result, nta, lat, lon) = 1""")
 step("initial inspections, one per property-day", "init")
 clog = pd.DataFrame(log, columns=["step", "rows"]); clog["removed"] = (-clog.rows.diff()).fillna(0).astype(int)
 clog.to_csv(ROOT/"reports/cleaning_log.csv", index=False); clog
@@ -124,7 +124,8 @@ con.execute("""create or replace table s311 as select unique_key, try_cast(creat
     case when regexp_matches(trim(bbl), '^[1-5][0-9]{9}$') and substr(trim(bbl),2,5) <> '00000' then trim(bbl) end bbl, try_cast(left(incident_zip,5) as int) zip,
     (descriptor ilike '%rat sight%' or descriptor ilike '%signs of rod%')::int strong
   from s311_raw where try_cast(created_date as timestamp) between '2010-01-01' and '2026-11-30 23:59:59'
-  qualify row_number() over (partition by unique_key) = 1""")
+  qualify row_number() over (partition by unique_key order by created_date) = 1""")
+sql311 = sql("select count(*) n from s311").n[0]
 sql("select count(*) complaints, round(avg((bbl is not null)::int),3) with_bbl, round(avg((zip is not null)::int),3) with_zip, min(d) first_day, max(d) last_day from s311")
 #%% md
 Complaints without a property number still count for their postcode. They are never deleted for lacking one.
@@ -362,7 +363,7 @@ XR = ["lag1", "lag2", "lag3", "lag12", "msin", "mcos"]; nm = nm.dropna(subset=XR
 a, b = nm[nm.ym.dt.year <= 2024], nm[nm.ym.dt.year == 2025]
 reg = {"Baseline: last month": b.lag1.to_numpy()}
 for n, m in {"Linear Regression": LinearRegression(), "Ridge (alpha=1)": make_pipeline(StandardScaler(), Ridge(1.0))}.items(): reg[n] = m.fit(a[XR], a["mean"]).predict(b[XR])
-pd.DataFrame({n: {"MAE": mean_absolute_error(b["mean"], p), "R2": r2_score(b["mean"], p)} for n, p in reg.items()}).T.round(4).assign(rows=f"{len(a)} train / {len(b)} validation")
+reg_tab = pd.DataFrame({n: {"MAE": mean_absolute_error(b["mean"], p), "R2": r2_score(b["mean"], p)} for n, p in reg.items()}).T.round(4); reg_tab.assign(rows=f"{len(a)} train / {len(b)} validation")
 #%% md
 ## 8. Clustering (TW7)
 K-Means on **building** characteristics only. Two questions: do groups differ in rat rate, and does the group help prediction?
@@ -378,7 +379,7 @@ fig, ax = plt.subplots(1, 2, figsize=(10, 3.2)); ax[0].plot(ks, inertia, marker=
 K = int(list(ks)[int(np.argmax(sil))]); print("k chosen by silhouette:", K)
 #%%
 km = MiniBatchKMeans(K, random_state=SEED, n_init=10, batch_size=4096).fit(Z)
-cl = km.predict(cprep.transform(df[CL])); t = df.assign(cl=cl)[TR].groupby("cl").agg(rows=("y", "size"), rat_rate=("y", "mean"), lotarea=("lotarea", "median"), floors=("numfloors", "median"), units=("unitsres", "median"), age=("age", "median")); t.round(3)
+cl = km.predict(cprep.transform(df[CL])); t = df.assign(cl=cl)[TR].groupby("cl").agg(rows=("y", "size"), rat_rate=("y", "mean"), lotarea=("lotarea", "median"), floors=("numfloors", "median"), units=("unitsres", "median"), age=("age", "median")); cl_tab = t.copy(); t.round(3)
 #%% md
 ## 9. Classification: tuning (TW4-TW6)
 Tuning uses **expanding-window folds** (train to 2021 -> score 2022; to 2022 -> 2023; to 2023 -> 2024). Ordinary random K-fold would let the future predict the past. Each fold uses a sample, because K-NN and Random Forest do not scale to 1.6 million rows on this machine.
@@ -488,6 +489,17 @@ P["Voting (mean)"] = np.mean([P[n] for n in MEM], axis=0); P["Stacking"] = meta.
 for n in ("Voting (mean)", "Stacking"): res[n] = {**scores(vy, P[n]), "train_rows": int(TR.sum())}
 print("stack weights", dict(zip(MEM, meta.coef_[0].round(3))))
 comp = pd.DataFrame(res).T.sort_values("PR_AUC", ascending=False); comp.to_csv(ROOT/"reports/validation_comparison.csv"); comp.round(4)
+#%% md
+### 12.1 Threshold metrics on 2025
+Each model is given the cut-off with its own best F1 score, so no model is penalised by a fixed 0.5. This is the format used in the coursework brief.
+The cut-off is chosen and scored on the same year, so these values are slightly optimistic for every model alike; they only compare models.
+#%%
+thr_rows = {}
+for n in [*[k for k in res if k in P]]:
+    pr_, rc_, th_ = precision_recall_curve(vy, P[n]); k = int(np.nanargmax(2*pr_[:-1]*rc_[:-1]/(pr_[:-1]+rc_[:-1]+1e-12))); h = P[n] >= th_[k]
+    a_, b_, c_, d_ = confusion_matrix(vy, h).ravel()
+    thr_rows[n] = {"threshold": th_[k], "TPR (recall)": d_/(c_+d_), "TNR": a_/(a_+b_), "precision": d_/(b_+d_), "F1": 2*d_/(2*d_+b_+c_), "accuracy": (a_+d_)/len(vy), "ROC_AUC": res[n]["ROC_AUC"]}
+thr_table = pd.DataFrame(thr_rows).T.sort_values("F1", ascending=False); thr_table.to_csv(ROOT/"reports/threshold_metrics.csv"); thr_table.round(3)
 #%%
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 for c, n in zip(PALETTE, ["LightGBM", "Random Forest", "Logistic Regression", "Decision Tree", "Naive Bayes"]):
@@ -568,6 +580,15 @@ summary = {"final": FINAL, "threshold": THR, "test_rate": float(ty.mean()), "tes
 for d_ in (ROOT/"reports", APP):
     final.to_csv(d_/"test_results.csv"); shap_imp.to_csv(d_/"shap_importance.csv"); clog.to_csv(d_/"cleaning_log.csv", index=False); comp.to_csv(d_/"validation_comparison.csv")
     json.dump(summary, open(d_/"summary.json", "w"), indent=1, default=float)
+SK = lambda d: {str(k): v for k, v in d.items()}
+rep_num = {"clean": clog.to_dict("records"), "n311": int(sql311), "rows": [int(TR.sum()), int(VA.sum()), int(TE.sum())], "rates": [float(y[TR].mean()), float(vy.mean()), float(ty.mean())],
+  "tn_fp_fn_tp": [int(v) for v in (tn, fp, fn, tp)], "ci": [float(v) for v in (*np.quantile(bt[:, 1], [.025, .975]), *np.quantile(bt[:, 0], [.025, .975]))],
+  "best_val": bestpr, "borough": te.groupby("borough", observed=True).apply(seg).round(4).to_dict("index"), "tune": tune.round(4).to_dict("records"), "boost": boost.round(4).to_dict("records"),
+  "curve": curve.round(4).to_dict("records"), "imb": imb, "abl": abl, "gain": gain.round(4).to_dict("records"), "val": comp.round(4).to_dict("index"), "thr": thr_table.round(3).to_dict("index"),
+  "final": final.round(4).to_dict("index"), "thr_final": THR, "stack": dict(zip(MEM, meta.coef_[0].round(3).tolist())), "kmeans_k": K, "clusters": SK(cl_tab.round(3).to_dict("index")),
+  "weekly": [float(wk["top10%"].mean()), float(wk.random.mean()), len(wk)], "first": SK(ab.groupby("fv").apply(seg).round(4).to_dict("index")), "missing": e[NUM].isna().mean().mul(100).sort_values(ascending=False).head(6).round(1).to_dict(),
+  "yearly": SK(df[TR].groupby("yr").y.mean().round(4).to_dict()), "brier": [float(brier_score_loss(vy[~cut], pv[~cut])), float(brier_score_loss(vy[~cut], pc))], "reg": reg_tab.to_dict("index"), "shap": shap_imp.head(10).round(3).to_dict()}
+json.dump(rep_num, open(ROOT/"reports/report_numbers.json", "w"), indent=1, default=float)
 print({f.name: f"{f.stat().st_size/1e6:.1f} MB" for f in APP.iterdir()})
 print("saved")
 #%% md

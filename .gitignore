@@ -6,3 +6,4 @@ _archive_*/
 __pycache__/
 .ipynb_checkpoints/
 *.log
+report/
