@@ -551,10 +551,19 @@ look = props.sample(1, random_state=SEED); _, ix = nn.kneighbors(cprep.transform
 #%% md
 ## 17. Save artefacts for the Streamlit app (TW11)
 #%%
-joblib.dump({"model": models[FINAL], "iso": iso, "threshold": THR, "name": FINAL, "features": FEATURES, "cat": CAT, "num": NUM}, MOD/"final.joblib", compress=3)
-final.to_csv(ROOT/"reports/test_results.csv"); shap_imp.to_csv(ROOT/"reports/shap_importance.csv"); clog.to_csv(ROOT/"reports/cleaning_log.csv", index=False)
-te[["d", "bbl", "borough", "nta", "lat", "lon", "y", "pc"]].to_parquet(OUT/"test_predictions.parquet", index=False)
-json.dump({"final": FINAL, "threshold": THR, "test": final.round(5).to_dict(), "abl": abl, "imb": imb, "gain311": gain.to_dict("records")}, open(ROOT/"reports/summary.json", "w"), indent=1, default=float)
+APP = ROOT/"app/assets"; APP.mkdir(parents=True, exist_ok=True)
+LEVELS = {c: list(map(str, df[c].cat.categories)) for c in CAT}
+B = {"model": models[FINAL], "iso": iso, "threshold": THR, "name": FINAL, "features": FEATURES, "cat": CAT, "num": NUM, "levels": LEVELS}
+for d_ in (MOD, APP): joblib.dump(B, d_/"final.joblib", compress=3)
+# App files: a small sample without 2026, and the 2026 predictions (no personal data)
+samp = pd.concat([df[TR].sample(24_000, random_state=SEED), df[VA].sample(8_000, random_state=SEED)])
+samp.drop(columns=["ts", "bbl"]).to_parquet(APP/"sample.parquet", index=False)
+te[["d", "borough", "nta", "y", "pc"]].assign(pc=lambda t: t.pc.astype("float32")).to_parquet(APP/"test_predictions.parquet", index=False)
+summary = {"final": FINAL, "threshold": THR, "test_rate": float(ty.mean()), "test": final.round(5).T.to_dict(), "abl": abl, "imb": imb, "gain311": gain.to_dict("records")}
+for d_ in (ROOT/"reports", APP):
+    final.to_csv(d_/"test_results.csv"); shap_imp.to_csv(d_/"shap_importance.csv"); clog.to_csv(d_/"cleaning_log.csv", index=False); comp.to_csv(d_/"validation_comparison.csv")
+    json.dump(summary, open(d_/"summary.json", "w"), indent=1, default=float)
+print({f.name: f"{f.stat().st_size/1e6:.1f} MB" for f in APP.iterdir()})
 print("saved")
 #%% md
 ## 18. Conclusions
