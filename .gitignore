@@ -1,0 +1,8 @@
+.venv/
+data/
+models/
+models_prelim/
+_archive_*/
+__pycache__/
+.ipynb_checkpoints/
+*.log
