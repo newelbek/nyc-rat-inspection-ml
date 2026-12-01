@@ -1,0 +1,7 @@
+step,rows,removed
+raw rows,3161336,0
+exact duplicates removed,3161159,177
+missing date removed,3161142,17
+"impossible, future or pre-2010 date removed",3141300,19842
+unusable BBL removed,3037616,103684
+"initial inspections, one per property-day",2052572,985044
