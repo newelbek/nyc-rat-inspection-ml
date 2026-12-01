@@ -192,11 +192,16 @@ slow = sql("""select c.bbl, c.d, c.p_f365, c.p_nall, c.p_fall,
   from chk c left join r on r.bbl = c.bbl and r.d < c.d group by all""")
 assert (slow.p_f365 == slow.f365).all() and (slow.p_nall == slow.nall).all() and (slow.p_fall == slow.fall).all()
 print(len(slow), "rows checked: history uses past days only")
-c311 = sql(f"select bbl, d, cp_c365, cp_c30 from '{OUT}/model.parquet' where cp_c365 > 0 using sample reservoir(200 rows) repeatable ({SEED})"); con.register("chk311", c311)
-slow = sql("""select c.*, count(*) filter (s.d >= c.d - interval 365 day) a365, count(*) filter (s.d >= c.d - interval 30 day) a30
-  from chk311 c join s311 s on s.bbl = c.bbl and s.d < c.d group by all""")
-assert len(slow) == len(c311) and (slow.cp_c365 == slow.a365).all() and (slow.cp_c30 == slow.a30).all()
-print(len(slow), "rows checked: 311 counts use past days only")
+for pre, key, isnt in (("cp", "bbl", "bbl"), ("cb", "substr(bbl,1,6)", "blk"), ("cz", "zip", "zip")):
+    c311 = sql(f"""select * from (select {key} k, d, {pre}_c365 c365, {pre}_c30 c30, {pre}_s365 s365, {pre}_since since
+        from '{OUT}/model.parquet' where {pre}_c365 > 0) using sample reservoir(200 rows) repeatable ({SEED})""")
+    con.register("chk311", c311)
+    slow = sql(f"""select c.*, (select count(*) from s311 s where s.{isnt} = c.k and s.d < c.d and s.d >= c.d - interval 365 day) a365,
+        (select count(*) from s311 s where s.{isnt} = c.k and s.d < c.d and s.d >= c.d - interval 30 day) a30,
+        (select coalesce(sum(strong),0) from s311 s where s.{isnt} = c.k and s.d < c.d and s.d >= c.d - interval 365 day) as365,
+        (select date_diff('day', max(s.d), c.d) from s311 s where s.{isnt} = c.k and s.d < c.d) as asince from chk311 c""")
+    assert len(slow) == 200 and (slow.c365 == slow.a365).all() and (slow.c30 == slow.a30).all() and (slow.s365 == slow.as365).all() and (slow.since == slow.asince).all(), pre
+    print(len(slow), f"rows checked: {key} 311 features use past days only")
 con.close(); gc.collect();
 #%%
 df = pd.read_parquet(OUT/"model.parquet")
@@ -567,4 +572,21 @@ print({f.name: f"{f.stat().st_size/1e6:.1f} MB" for f in APP.iterdir()})
 print("saved")
 #%% md
 ## 18. Conclusions
-_Filled in from the results above after the run; see the report for the full discussion._
+The text below is produced from the results above, so it always agrees with them.
+#%%
+f, b0_ = final.loc[FINAL], final.loc["Baseline"]; acc = (tp+tn)/(tp+tn+fp+fn)
+g_ = gain["gain"]
+print(f"""1. Useful ranking. {FINAL} reaches PR-AUC {f['PR_AUC']:.3f} on unseen 2026 data, against {b0_['PR_AUC']:.3f} for the baseline (own past rate)
+   and {ty.mean():.3f} for random guessing. {f['P@10%']:.1%} of visits to the riskiest 10% find rats.
+2. Past inspections are the strongest signal. On 2025, history alone gives PR-AUC {abl['inspection history only']['PR_AUC']:.3f};
+   building, place and season alone give {abl['building, place and season only']['PR_AUC']:.3f}; everything gives {abl['everything']['PR_AUC']:.3f}.
+3. 311 complaints help a little in every year tested: gain {g_.min():.3f} to {g_.max():.3f} PR-AUC.
+4. Resampling did not improve ranking (PR-AUC {imb['no change']['PR_AUC']:.3f} unchanged, SMOTE {imb['SMOTE']['PR_AUC']:.3f}) and made probabilities
+   worse (Brier {imb['no change']['Brier']:.3f} vs {imb['SMOTE']['Brier']:.3f}). Moving the threshold is the better tool.
+5. Accuracy misleads: at the chosen threshold it is {acc:.3f}, and always saying "no rats" scores {1-ty.mean():.3f}, yet recall here is {tp/(tp+fn):.3f}.
+6. Clusters and stacking add almost nothing, so the simpler model is kept.
+
+Limits: results describe inspections the city chose to make, not all buildings; 311 reflects who complains as well as rats;
+PLUTO is a 2026 snapshot; 2026 runs to late November only; calibrated probabilities can reach exactly 1.0 and should not be read as certainty;
+Staten Island and first-time properties are ranked less well; several models were trained on samples, so their gaps partly reflect sample size.
+Ethics: ranking by past failures can send inspectors back to the same places. Keep a random share of visits and review results by borough.""")

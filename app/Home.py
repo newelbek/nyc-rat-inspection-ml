@@ -7,7 +7,7 @@ st.write("The model ranks properties by the chance that an **initial** inspectio
 m, base = t[s["final"]], t["Baseline"]
 c = st.columns(4)
 c[0].metric("Final model", s["final"]); c[1].metric("2026 test PR-AUC", f"{m['PR_AUC']:.3f}", f"{m['PR_AUC']-base['PR_AUC']:+.3f} vs baseline")
-c[2].metric("Rats found in top 10%", f"{m['P@10%']:.0%}"); c[3].metric("2026 base rate", f"{s['test_rate']:.0%}")
+c[2].metric("Top-10% visits that find rats", f"{m['P@10%']:.0%}"); c[3].metric("2026 base rate", f"{s['test_rate']:.0%}")
 st.markdown("""
 | Page | What you can do |
 |---|---|
